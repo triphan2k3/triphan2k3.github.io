@@ -31,6 +31,12 @@ jobs:
         run: npm ci
       - name: Build site
         run: npm run site:build
+      - name: Build Kamisato Ayaka
+        working-directory: kamisato-ayaka
+        run: |
+          npm ci
+          npm run build
+          cp -R out ../dist/kamisato-ayaka
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
