@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VocabEntry } from '@/lib/vocab';
 import { searchEntries, toPlainText, youtubeLink } from '@/lib/vocab';
 import { span } from '@/lib/time';
-import { VOCAB_COLUMNS, VOCAB_FILE, downloadCsv, toCsv, vocabRows } from '@/lib/anki-export';
+import { VOCAB_FILE, downloadCsv, vocabRows } from '@/lib/anki-export';
 
 type Props = {
   entries: VocabEntry[];
@@ -72,7 +72,7 @@ export default function VocabList({ entries, onAdd, onUpdate, onRemove, onClear,
             <button
               type="button"
               className="btn-link"
-              onClick={() => downloadCsv(VOCAB_FILE, toCsv(VOCAB_COLUMNS, vocabRows(entries)))}
+              onClick={() => downloadCsv(VOCAB_FILE, vocabRows(entries))}
             >
               Export CSV
             </button>

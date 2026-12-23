@@ -13,9 +13,8 @@ Live at https://triphan2k3.github.io/kamisato-ayaka/, next to the Digital Garden
    `.vtt` file it saves. Pasting YouTube's own "Show transcript" text also works.
 
 3. Click words in a revealed transcript to save them, and **Save sentence** to keep a part.
-   **Export CSV** on the word list and the sentence list downloads `english_vocab.csv` and
-   `english_sentence.csv`, the Anki tables in the vault (`06. English/7. Anki`). Merge them with
-   the Obsidian command **Anki CSV Sync: Append CSV rows to table**.
+   **Export CSV** on the word list downloads `english_vocab.csv` (`id, word, sentence`), and on
+   the sentence list `english_sentence.csv` (`id, sentence, audio_url`).
 
 The page is static, so it can't look up caption tracks itself: YouTube only hands those out to
 its apps, not to web pages. The command does that lookup from your machine.
