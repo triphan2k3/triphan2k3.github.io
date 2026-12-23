@@ -1,6 +1,6 @@
 'use client';
 
-import { SENTENCE_COLUMNS, SENTENCE_FILE, downloadCsv, sentenceRows, toCsv } from '@/lib/anki-export';
+import { SENTENCE_FILE, downloadCsv, sentenceRows } from '@/lib/anki-export';
 import type { SentenceEntry } from '@/lib/sentences';
 import { span } from '@/lib/time';
 
@@ -23,7 +23,7 @@ export default function SentenceList({ entries, onRemove, onClear, onJump }: Pro
               <button
                 type="button"
                 className="btn-link"
-                onClick={() => downloadCsv(SENTENCE_FILE, toCsv(SENTENCE_COLUMNS, sentenceRows(entries)))}
+                onClick={() => downloadCsv(SENTENCE_FILE, sentenceRows(entries))}
               >
                 Export CSV
               </button>
@@ -43,7 +43,7 @@ export default function SentenceList({ entries, onRemove, onClear, onJump }: Pro
 
       {entries.length === 0 ? (
         <p className="hint vocab-empty">
-          Press <b>Save sentence</b> on a part to keep it for the Sentences deck. The list stays in this browser.
+          Press <b>Save sentence</b> on a part to keep it. The list stays in this browser.
         </p>
       ) : (
         <ul className="vocab-rows">

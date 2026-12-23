@@ -9,7 +9,7 @@ import {
   searchEntries, toPlainText, updateEntry, youtubeLink,
 } from '../lib/vocab.ts';
 import { addSentence, parseStoredSentences, removeSentence } from '../lib/sentences.ts';
-import { SENTENCE_COLUMNS, VOCAB_COLUMNS, clozeSentence, embedUrl, sentenceRows, toCsv, vocabRows } from '../lib/anki-export.ts';
+import { SENTENCE_FILE, VOCAB_FILE, embedUrl, sentenceRows, toCsv, vocabRows } from '../lib/anki-export.ts';
 
 let pass = 0;
 const check = (name: string, fn: () => void) => {
@@ -228,28 +228,22 @@ check('storage round trip', () => assert.deepEqual(parseStoredSentences(JSON.str
 check('corrupt storage is empty', () => assert.deepEqual(parseStoredSentences('{nope'), []));
 
 console.log('\nanki export');
-check('cloze wraps the whole word, keeping its case', () =>
-  assert.equal(clozeSentence('Serendipity is rare; serendipity happens.', 'serendipity'), '{{c1::Serendipity}} is rare; serendipity happens.'));
-check('cloze skips matches inside other words', () => assert.equal(clozeSentence('The cat scattered.', 'cat'), 'The {{c1::cat}} scattered.'));
-check('cloze handles regex characters', () => assert.equal(clozeSentence('Is C++ hard?', 'C++'), 'Is {{c1::C++}} hard?'));
-check('word missing from the sentence is appended as the cloze', () => assert.equal(clozeSentence('Nothing here.', 'gone'), 'Nothing here. ({{c1::gone}})'));
-check('no sentence -> the word alone', () => assert.equal(clozeSentence('', 'gone'), '{{c1::gone}}'));
 check('embed url uses whole seconds', () => assert.equal(embedUrl('abcdefghijk', 73.4, 84.2), 'https://www.youtube.com/embed/abcdefghijk?start=73&end=85&rel=0'));
 const [vocabRow] = vocabRows(addEntry([], 'whole', 'entire', { ...part, sentence: part.text }));
 check('vocab row id is videoId@start#word', () => assert.equal(vocabRow.id, 'abcdefghijk@73#whole'));
-check('vocab row fills deck, model, meaning, cloze', () => assert.deepEqual(
-  [vocabRow.deck, vocabRow.model, vocabRow.meaning, vocabRow.sentence],
-  ['Obsidian::English::Vocabulary', 'english_vocab', 'entire', ' A {{c1::whole}} sentence. ']));
+check('vocab row has word and sentence', () => assert.deepEqual(vocabRow, {
+  id: 'abcdefghijk@73#whole', word: 'whole', sentence: 'A whole sentence.' }));
 check('hand-added word gets a manual id', () => assert.equal(vocabRows(addEntry([], 'solo'))[0].id, 'manual#solo'));
 const [sentenceRow] = sentenceRows(sentences);
 check('sentence row', () => assert.deepEqual(
-  [sentenceRow.deck, sentenceRow.model, sentenceRow.id, sentenceRow.audio_url],
-  ['Obsidian::English::Sentences', 'english_sentence', 'abcdefghijk@73', 'https://www.youtube.com/embed/abcdefghijk?start=73&end=85&rel=0']));
+  sentenceRow,
+  { id: 'abcdefghijk@73', sentence: 'A whole sentence.', audio_url: 'https://www.youtube.com/embed/abcdefghijk?start=73&end=85&rel=0' }));
 check('csv header + quoting', () => assert.equal(
-  toCsv(['id', 'sentence'], [{ id: 'a', sentence: 'x, "y"' }]), 'id,sentence\r\na,"x, ""y"""\r\n'));
-check('csv columns match the vault schemas', () => {
-  assert.equal(VOCAB_COLUMNS.join(), 'anki_nid,deck,model,tags,id,word,ipa,meaning,sentence,img,other_examples,note');
-  assert.equal(SENTENCE_COLUMNS.join(), 'anki_nid,deck,model,tags,id,sentence,audio_url,ipa_note,note');
+  toCsv({ name: 'x.csv', notetype: 'T', deck: 'A::B', columns: ['id', 'sentence'] }, [{ id: 'a', sentence: 'x, "y"' }, { id: '#b', sentence: 'z' }]),
+  '#separator:Comma\r\n#html:false\r\n#notetype:T\r\n#deck:A::B\r\n#columns:id,sentence\r\na,"x, ""y"""\r\n"#b",z\r\n'));
+check('csv columns', () => {
+  assert.equal(VOCAB_FILE.columns.join(), 'id,word,sentence');
+  assert.equal(SENTENCE_FILE.columns.join(), 'id,sentence,audio_url');
 });
 
 console.log(`\n${pass} checks passed`);
